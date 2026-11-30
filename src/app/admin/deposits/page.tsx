@@ -92,7 +92,7 @@ export default async function AdminDepositsPage({ searchParams }: { searchParams
     };
 
     return (
-        <main className="page active">
+        <main className="admin-tab-content active">
             <div className="section-header">
                 <span className="section-badge">Finance</span>
                 <h1 className="section-title">Deposit History</h1>

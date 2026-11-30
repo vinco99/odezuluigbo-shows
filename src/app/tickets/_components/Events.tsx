@@ -43,7 +43,7 @@ export async function Events(){
 
     return(
     
-        <div className="events-grid" id="ticketEventGrid">
+        <div className="new-events-grid" id="ticketEventGrid">
 
             {events.map((ev) => {
                 const badge = badgeFor(ev.status);
@@ -53,37 +53,39 @@ export async function Events(){
                         year: 'numeric',
                     });
                 return(
-                    <div className="new-event-card" key={ev.id}>
-                        <div className="event-card__image">
-                            {ev.banner ? (
-                            <img src={ev.banner ?? ev.logo ?? ""} alt={ev.title} loading="lazy"/>
-                            ) : (
-                                <div className="event-card__image-placeholder">
-                                    <span className="ph-icon" style={{ fontSize: "2.2rem" }}>
-                                        {ev.logo ? <img src={ev.logo} alt="" /> : "🎭"}
-                                    </span>
+                    ev.title !== "Angel at Christmas 2026" && (
+                        <div className="new-event-card" key={ev.id}>
+                            <div className="event-card__image">
+                                {ev.banner ? (
+                                <img src={ev.banner ?? ev.logo ?? ""} alt={ev.title} loading="lazy"/>
+                                ) : (
+                                    <div className="event-card__image-placeholder">
+                                        <span className="ph-icon" style={{ fontSize: "2.2rem" }}>
+                                            {ev.logo ? <img src={ev.logo} alt="" /> : "🎭"}
+                                        </span>
+                                    </div>
+                                )}
+                                {badge && <div className="ev-badge">{badge}</div>}
+                            </div>
+                            <div className="event-card__content">
+                                <div className="event-card__meta">
+                                    {date && <span><CalendarIcon />{date}</span>}
+                                    {ev.venue && <span><PinIcon />{ev.venue}</span>}
                                 </div>
-                            )}
-                            {badge && <div className="ev-badge">{badge}</div>}
-                        </div>
-                        <div className="event-card__content">
-                            <div className="event-card__meta">
-                                {date && <span><CalendarIcon />{date}</span>}
-                                {ev.venue && <span><PinIcon />{ev.venue}</span>}
-                            </div>
-                            <h3 className="event-card__title">{ev.slug}</h3>
-                            <div className="event-card__actions">
-                                {ev.status === "APPROVED" ? (
-                                    <Link href={`/tickets/${ev.slug}`} className="btn btn-gold btn-sm">Buy Tickets</Link>
-                                    ) : (
-                                        <button className="btn btn-outline btn-sm" disabled style={{opacity: ".5", cursor: "not-allowed"}}>
-                                            {ev.status === "SUSPENDED" ? "Unavailable" : "Not Yet Available"}
-                                        </button>
-                                    )
-                                }
+                                <h3 className="event-card__title">{ev.title}</h3>
+                                <div className="event-card__actions">
+                                    {ev.status === "APPROVED" ? (
+                                        <Link href={`/tickets/${ev.slug}`} className="btn btn-gold btn-sm">Buy Tickets</Link>
+                                        ) : (
+                                            <button className="btn btn-outline btn-sm" disabled style={{opacity: ".5", cursor: "not-allowed"}}>
+                                                {ev.status === "SUSPENDED" ? "Unavailable" : "Not Yet Available"}
+                                            </button>
+                                        )
+                                    }
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )
                 );
             })}
         </div>

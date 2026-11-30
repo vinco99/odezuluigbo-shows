@@ -181,11 +181,11 @@ model Contestant {
   createdAt         DateTime          @default(now())
   applicationStatus ApplicationStatus @default(PENDING)
 
-  paymentId         String            @unique
+  paymentId         String?            @unique
 
-  event             Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  payment           Payment           @relation(fields: [paymentId], references: [id])
-  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event             Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  payment           Payment?           @relation(fields: [paymentId], references: [id])
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   votes             Vote[]
 
   @@index([eventId, applicationStatus])

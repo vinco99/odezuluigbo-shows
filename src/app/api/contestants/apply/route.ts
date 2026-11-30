@@ -169,6 +169,60 @@ export async function POST(request: Request) {
   });
 
 
+  // ---- 8. Free registration for Angel at Christmas 2026 ----
+  if (event.title === "Angel at Christmas 2026") {
+
+    await prisma.$transaction(async (tx) => {
+
+      const contestant = await tx.contestant.create({
+        data: {
+          userId: session.user.id,
+          eventId: event.id,
+
+          name: pending.name,
+          phone: pending.phone,
+          email: pending.email,
+          state: pending.state,
+          city: pending.city,
+          age: pending.age,
+
+          institution: pending.institution,
+          course: pending.course,
+          occupation: pending.occupation,
+          instagram: pending.instagram,
+          facebook: pending.facebook,
+          tiktok: pending.tiktok,
+          talent: pending.talent,
+          bio: pending.bio,
+
+          portrait: pending.portrait,
+          portraitPublicId: pending.portraitPublicId,
+          fullPhoto: pending.fullPhoto,
+          fullPhotoPublicId: pending.fullPhotoPublicId,
+
+          guardianName: pending.guardianName,
+          guardianRelation: pending.guardianRelation,
+          guardianPhone: pending.guardianPhone,
+
+          applicationStatus: "PENDING",
+        },
+      });
+
+      await tx.pendingApplication.deleteMany({
+        where: { id: pending.id },
+      });
+
+      return contestant;
+    });
+
+    return Response.json({
+      success: true,
+      freeRegistration: true,
+      redirect_url: `/events/${event.id}?applied=1`,
+    });
+  }
+
+
   // ---- 8. Create pending payment transaction ----
   const reference = `REG_${randomUUID()}`;
 

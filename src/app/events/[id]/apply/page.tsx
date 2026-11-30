@@ -54,6 +54,7 @@ export default function ApplyForm() {
   }, [params.id]);
 
   const isMinor = age === "16" || age === "17";
+  const isFreeRegistration = event?.title === "Angel at Christmas 2026";
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -104,6 +105,11 @@ export default function ApplyForm() {
       if (!response.ok) {
         console.error("Application validation errors:", data.issues);
         setMessage(data.error ?? "Unable to submit application");
+        return;
+      }
+
+      if (data.freeRegistration) {
+        window.location.href = data.redirect_url;
         return;
       }
 
@@ -375,7 +381,12 @@ export default function ApplyForm() {
                 </div>
 
                 <button className="btn btn-gold btn-full" disabled={busy}>
-                  {busy ? "Preparing Payment..." : "Submit Application and Pay"}
+                  {busy
+                    ? "Submitting Application..."
+                    : isFreeRegistration
+                      ? "Submit Free Application"
+                      : "Submit Application and Pay"
+                  }
                 </button>
 
                 {message && (

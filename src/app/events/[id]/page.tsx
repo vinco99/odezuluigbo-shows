@@ -127,7 +127,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                 eventId: id,
                 active: true,
                 OR: [
-                    { name: { contains: 'Golden Quartet', mode: 'insensitive' } },
+                    { name: { contains: 'Couples Classic', mode: 'insensitive' } },
                     { name: { contains: 'Grand Noel',  mode: 'insensitive' } },
                 ],
             },
@@ -155,7 +155,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                 active: true,
                 NOT: {
                     OR: [
-                        { name: { contains: 'Golden Quartet', mode: 'insensitive' } },
+                        { name: { contains: 'Couples Classic', mode: 'insensitive' } },
                         { name: { contains: 'Grand Noel',  mode: 'insensitive' } },
                     ],
                 }
@@ -319,7 +319,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                                         </div>
                                         <div className="ticket-price">₦{ticket.price.toLocaleString("en-Us")}</div>
                                         <div className="ticket-desc">
-                                            <span className="refresh-label">{ticket.price === 50000 && 'For two guests '}{ticket.perks.length === 1 ? 'Included refreshment' : 'Included refreshments'}</span>
+                                            <span className="refresh-label">For one guest</span>
                                             <strong>
                                                 {ticket.perks.length > 1
                                                         ? `${ticket.perks.slice(0, -1).join(", ")} & ${ticket.perks[ticket.perks.length - 1]}`
@@ -369,11 +369,11 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                                 return (
                                     <article className="ticket ticket--table" key={ticket.id}>
                                         <div className="ticket-type">
-                                            {ticket.name} {guestWord && (<span className="ticket-subtype"> {`${guestWord} guest${guests === 1 ? '' : 's'}`} {guests === 6 && '(Family Table)'}</span>)}
+                                            {ticket.name} {guestWord && (<span className="ticket-subtype"> {`${guestWord} guest${guests === 1 ? '' : 's'}`} {guests === 2 && '(couple Table)'}{guests === 6 && '(Family Table)'}</span>)}
                                         </div>
                                         <div className="ticket-price">₦{ticket.price.toLocaleString("en-Us")}</div>
                                         <div className="ticket-desc">
-                                            <span className="refresh-label">{guestWord ? `For ${guestWord} guest${guests === 1 ? '' : 's'} · refreshments included` : 'Refreshments included'}</span>
+                                            <span className="refresh-label">{guestWord ? `For ${guestWord} guest${guests === 1 ? '' : 's'}` : ''}</span>
                                             <strong>
                                                     {ticket.perks.length > 1
                                                         ? `${ticket.perks.slice(0, -1).join(", ")} & ${ticket.perks[ticket.perks.length - 1]}`
@@ -400,8 +400,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                             })}
                         </div>
                         <p className="ticket-note">
-                            Venue is proposed, pending final confirmation. Seating inventory, food portions and wine-service quantities must be finalised before checkout goes live. 
-                            Wine is served only to eligible adults.
+                            Venue is proposed, pending final confirmation.
                         </p>
                     </div>
                 </section>
@@ -414,14 +413,14 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                             <details>
                                 <summary>What comes with my ticket?</summary>
                                 <p>
-                                    Regular includes popcorn. VIP includes popcorn and a drink. The Prestige Pass includes popcorn, drinks, chicken and chips. 
-                                    Golden Duet and Grand Noël include those refreshments plus wine for eligible adults.
+                                    Regular ticket allow you enjoy the show from the main audience.. VIP for a more elevated GLORIA! experience.. The Royal Pass Premium admission for one guest. 
+                                    Couples Classic is designated couples seating and Grand Noël is reserved family seating.
                                 </p>
                             </details>
                             <details>
                                 <summary>How many guests can use a signature table?</summary>
                                 <p>
-                                    Golden Duet is a reserved table for two guests. Grand Noël is a reserved family table for four guests. 
+                                    Couples Classic is a reserved table for two guests. Grand Noël is a reserved family table for Six guests. 
                                     Each package is sold as one table reservation, not as ten-seat or unrestricted group admission.
                                 </p>
                             </details>
@@ -435,8 +434,8 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                             <details>
                                 <summary>How do I enquire about a table?</summary>
                                 <p>
-                                    Use the Golden Duet or Grand Noël enquiry links above, or call 08109319627 or 07065508148. 
-                                    Availability, food portions and wine quantities will be confirmed before reservations are finalised.
+                                    Use the Couples Classic or Grand Noël enquiry links above, or call 08109319627 or 07065508148. 
+                                    Availability will be confirmed before reservations are finalised.
                                 </p>
                             </details>
                         </div>
@@ -583,8 +582,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                             </div>
                             <div className="entry-summary-item">
                                 <span>ENTRY FEE</span>
-                                <strong>₦10,000</strong>
-                                <small>Non-refundable, except where required by law</small>
+                                <strong>REGISTRATION IS FREE</strong>
                             </div>
                         </div>
                         <div className="info-two-col">
@@ -633,16 +631,9 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                                     <strong>Attach two photos &amp; consent</strong>
                                     <p>Upload two clear photographs; 16–17-year-olds need parental or guardian endorsement.</p>
                                 </div>
-                                <div>
-                                    <span>04</span>
-                                    <strong>Pay and save confirmation</strong>
-                                    <p>Pay ₦10,000 through the official website. Keep your receipt and watch for audition instructions.</p>
-                                </div>
                             </div>
                             <p className="note-small">
-                                Applications close{end ?  `${formatCloseDate(end)}` : "Check back soon for the registration window"  }. The audition is Sunday, 15 November 2026; 
-                                time and location will be announced through official Odezuluigbo channels. 
-                                Never make payments to an individual's account or unofficial link.
+                                Applications closes {end ?  `${formatCloseDate(end)}` : "Check back soon for the registration window"  }. 
                             </p>
                         </div>
                     </div>
@@ -662,66 +653,46 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                                     </p>
                                 </div>
                             </div>
-                        <div className="rule-item">
-                            <b>02</b>
-                            <div>
-                                <strong>Registration and payment</strong>
-                                <p>
-                                    Entry is ₦10,000, payable through Odezuluigbo’s official website only. 
-                                    The fee is non-refundable except where required by law. Keep proof of payment.
-                                </p>
+                            <div className="rule-item">
+                                <b>02</b>
+                                <div>
+                                    <strong>Guardian consent for minors</strong>
+                                    <p>
+                                        Applicants aged 16 or 17 must obtain parental or guardian endorsement before participation. 
+                                        Additional guardian consent may be required for photographs, video or brand activities.
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                        <div className="rule-item">
-                            <b>03</b>
-                            <div>
-                                <strong>Guardian consent for minors</strong>
-                                <p>
-                                    Applicants aged 16 or 17 must obtain parental or guardian endorsement before participation. 
-                                    Additional guardian consent may be required for photographs, video or brand activities.
-                                </p>
+                            <div className="rule-item">
+                                <b>03</b>
+                                <div>
+                                    <strong>Respectful conduct</strong>
+                                    <p>
+                                        Treat fellow contestants, organisers and guests respectfully. 
+                                        Bullying, harassment, abuse, discrimination or deliberate disruption is unacceptable.
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                        <div className="rule-item">
-                            <b>04</b>
-                            <div>
-                                <strong>Respectful conduct</strong>
-                                <p>
-                                    Treat fellow contestants, organisers and guests respectfully. 
-                                    Bullying, harassment, abuse, discrimination or deliberate disruption is unacceptable.
-                                </p>
+                            <div className="rule-item">
+                                <b>04</b>
+                                <div>
+                                    <strong>Outfits and presentation</strong>
+                                    <p>
+                                        Contestants are responsible for their own clothing and grooming unless the organiser announces otherwise. 
+                                        Outfits must be suitable for a family-friendly event: no vulgar, indecent or excessively revealing attire.
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                        <div className="rule-item">
-                            <b>05</b>
-                            <div>
-                                <strong>Outfits and presentation</strong>
-                                <p>
-                                    Contestants are responsible for their own clothing and grooming unless the organiser announces otherwise. 
-                                    Outfits must be suitable for a family-friendly event: no vulgar, indecent or excessively revealing attire.
-                                </p>
+                            <div className="rule-item">
+                                <b>05</b>
+                                <div>
+                                    <strong>Participation and brand responsibilities</strong>
+                                    <p>
+                                        Registration does not guarantee participation at the December event. 
+                                        Any winner’s one-year ambassadorial appointment, duties and compensation will be defined in a separate written agreement.
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                        <div className="rule-item">
-                            <b>06</b>
-                            <div>
-                                <strong>Photography, privacy and promotions</strong>
-                                <p>
-                                    We will explain how photos, videos and application information may be used and obtain appropriate permissions, 
-                                    including guardian consent where required. Official sponsor campaigns require separate approval.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="rule-item">
-                            <b>07</b>
-                            <div>
-                                <strong>Participation and brand responsibilities</strong>
-                                <p>
-                                    Registration does not guarantee participation at the December event. 
-                                    Any winner’s one-year ambassadorial appointment, duties and compensation will be defined in a separate written agreement.
-                                </p>
-                            </div>
-                        </div>
                         </div>
                         <p className="note-small">
                             Applicants should review the full <strong>privacy notice</strong> and guardian-consent statement before submitting personal information. 
@@ -729,7 +700,6 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                         </p>
                         <div className="rules-action">
                             <Link className="button button-primary" href={`/events/${event.id}/apply`} rel="noopener" target="_blank">COMPLETE YOUR APPLICATION ↗</Link>
-                            <span>Application closes 10 November 2026 · ₦10,000 non-refundable fee</span>
                         </div>
                     </div>
                 </section>
@@ -739,7 +709,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                             <div className="section-kicker">A REIGN WITH MEANING</div>
                             <h2 className="section-title">Rewards beyond <em>the crown.</em></h2>
                             <p className="section-description">
-                                ₦1,000,000 in total cash prizes, a one-year Odezuluigbo Entertainment ambassadorial appointment for the winner, 
+                                Cash prizes, a one-year Odezuluigbo Entertainment ambassadorial appointment for the winner, 
                                 crown and sash, an official photoshoot, media features and the opportunity to champion Angel's Mission.
                             </p>
                             <p className="section-description">
@@ -768,13 +738,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                                 <span className="angel-awards-secondary">A YEAR OF OPPORTUNITY</span>
                             </div>
                             <div className="pageant-prize-hero">
-                                <strong>₦1,000,000</strong>
-                                <span>total cash prizes · multiple awards</span>
-                            </div>
-                            <div aria-label="Angel at Christmas cash prize breakdown" className="prize-breakdown">
-                                <div className="prize-chip"><strong>₦500,000</strong><span>Winner</span></div>
-                                <div className="prize-chip"><strong>₦300,000</strong><span>1st runner-up</span></div>
-                                <div className="prize-chip"><strong>₦200,000</strong><span>2nd runner-up</span></div>
+                                <strong>WIN PRICE</strong>
                             </div>
                             <div className="ambassador-offer">
                                 <div className="ambassador-overline">THE CROWN OPENS DOORS</div>
@@ -788,7 +752,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                             <div className="angel-extras">
                                 <div className="angel-extra">
                                     <strong>A Crown &amp; a Platform</strong>
-                                    <span>Official crown and sash, an organised winner’s photoshoot, media features and Hall of Angels recognition.</span>
+                                    <span>Official crown and cash, an organised winner’s photoshoot, media features and Hall of Angels recognition.</span>
                                 </div>
                                 <div className="angel-extra">
                                     <strong>Purpose Beyond the Stage</strong>
@@ -801,10 +765,10 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                             </div>
                             <div className="pageant-register-teaser">
                                 <span className="teaser-label">BECOME AN ANGEL AT CHRISTMAS</span>
-                                <strong>Registration closes 20 November 2026</strong>
+                                <strong>Registration closes {end ?  `${formatCloseDate(end)}` : "Check back soon for the registration window"  }</strong>
                                 <p>
-                                    Young women aged 16–30, from within and beyond UNIZIK. <strong>₦10,000 non-refundable registration fee</strong>; 
-                                    a short online form, two photos and guardian consent for applicants aged 16–17. Read the complete guidelines before registering.
+                                    Young women aged 16–30, from within and beyond UNIZIK. 
+                                    A short online form, two photos and guardian consent for applicants aged 16–17. Read the complete guidelines before registering.
                                 </p>
                                 <a className="simple-inline-link" href="#how-to-apply">READ HOW TO ENTER ↗</a>
                             </div>
@@ -837,7 +801,6 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                             <div className="footer-links">
                                 <a href="https://odezuluigbo.com/events/cmvgp0ag50000mpy2nthdxmvw">GLORIA! 2026</a>
                                     <a href="https://odezuluigbo.com/events/cmvgp6e8r0001mpy237814si6">Angel at Christmas</a>
-                                    <a href="#registration">Auditions</a>
                                     <a href="https://odezuluigbo.com/tickets">Tickets</a>
                                     <a href="https://odezuluigbo.com/cmvgp0ag50000mpy2nthdxmvw">Partnerships</a>
                                 </div>

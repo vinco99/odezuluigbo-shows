@@ -34,7 +34,6 @@ export default async function AdminEventsPage(){
     );
 
     const contestants = await prisma.contestant.findMany({
-        where: { payment: { status: "PAID" } },
         include: {
             event: true,
             payment: true,

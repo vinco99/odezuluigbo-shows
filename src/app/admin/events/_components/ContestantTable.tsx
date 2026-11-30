@@ -9,7 +9,7 @@ type ContestantRow = {
     phone: string | null; 
     applicationStatus: string; 
     event: { title: string }; 
-    payment: { status: PaymentStatus | string }; 
+    payment: { status: PaymentStatus | string } | null; 
 };
 export function ContestantTable({ contestants }: { contestants: ContestantRow[] }) {
     return (
@@ -35,10 +35,17 @@ export function ContestantTable({ contestants }: { contestants: ContestantRow[] 
                         <td style={{ padding: "10px" }}>{contestant.phone}</td>
                         <td style={{ padding: "10px" }}>{contestant.event.title}</td>
                         <td style={{ padding: "10px" }}>
-                            <span className={`payment-status payment-status-${contestant.payment.status.toLowerCase()}`}>
-                                <span className="payment-status-dot" />
-                                {contestant.payment.status}
-                            </span>
+                            {contestant.payment ? (
+                                <span className={`payment-status payment-status-${contestant.payment.status.toLowerCase()}`}>
+                                    <span className="payment-status-dot" />
+                                    {contestant.payment.status}
+                                </span>
+                            ) : (
+                                <span className="payment-status payment-status-pending">
+                                    <span className="payment-status-dot" />
+                                    Not Paid
+                                </span>
+                            )}
                         </td>
                         <td style={{ padding: "10px" }}>
                             <span className={`application-status application-status-${contestant.applicationStatus.toLowerCase()}`}>
