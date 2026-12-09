@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BlogPreview } from "@/components/BlogPreview";
 import { EventPreview } from "@/components/EventPreview";
 import { ContestantPreview } from "@/components/ContestantPreview";
+import { OfficialsSection } from "@/components/OfficialsSection";
 import { TicketsPreview } from "@/components/TicketsPreview";
 import { StreamingPromo } from "@/components/StreamingPromo";
 import { SponsorsSection } from "@/components/SponsorsSection";
@@ -178,6 +179,12 @@ export default async function Home(){
       <section className="section">
 
         <ContestantPreview />
+
+      </section>
+
+      <section className="section">
+
+        <OfficialsSection />
 
       </section>
 

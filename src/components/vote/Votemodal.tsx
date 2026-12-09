@@ -27,14 +27,14 @@ export function VoteModal({
 }) {
   
   const [mode, setMode] = useState<"credits" | "money">("credits");
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(10);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
     if (target) {
       setMode("credits");
-      setQuantity(1);
+      setQuantity(10);
       setError(null);
     }
   }, [target]);
@@ -268,7 +268,7 @@ export function VoteModal({
           <button
             type="button"
             aria-label="Decrease vote quantity"
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            onClick={() => setQuantity((q) => Math.max(10, q - 1))}
             style={roundBtn}
           >
             −

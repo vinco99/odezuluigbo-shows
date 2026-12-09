@@ -1,0 +1,81 @@
+
+.officials-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.official-card {
+    min-width: 0;
+}
+
+
+/* Keep all official photos consistent */
+.official-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.official-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .5s ease;
+}
+
+.official-card:hover img {
+    transform: scale(1.06);
+}
+
+.official-role {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: #d6b779;
+    color: #111827;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.official-details {
+    padding: 17px 2px;
+}
+
+.official-details h3 {
+    font-size: 18px;
+    margin: 0 0 7px;
+}
+
+.official-details p {
+    color: white;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Mobile: 2 columns */
+@media (max-width: 600px) {
+    .officials-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .official-details h3 {
+        font-size: 14px;
+    }
+
+    .official-details p {
+        font-size: 12px;
+    }
+
+    .official-role {
+        font-size: 8px;
+        padding: 6px 8px;
+    }
+}

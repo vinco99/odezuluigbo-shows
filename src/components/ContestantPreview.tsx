@@ -46,8 +46,7 @@ export async function ContestantPreview() {
       event: {
         eventDate: "asc",
       },
-    },
-    take: 8,
+    }
   });
 
   const topContestants = contestants
@@ -57,7 +56,7 @@ export async function ContestantPreview() {
       (total, vote) => total + vote.quantity,
       0
     ),
-  })).sort((a, b) => b.totalVotes - a.totalVotes).slice(0, 8);
+  })).sort((a, b) => b.totalVotes - a.totalVotes);
 
   
 
@@ -96,7 +95,7 @@ export async function ContestantPreview() {
       sessionInfoByEvent={sessionInfoByEvent}
       isLoggedIn={!!session?.user?.id}
     >
-      <div className="container">
+      <div className="container" style={{ marginBottom: "15px" }}>
         <div className="section-header">
           <span className="section-badge">Stars</span>
           <h2 className="section-title">Featured Contestants</h2>

@@ -46,6 +46,7 @@ export default async function PageantEventPage(){
                         month: 'short',
                         year: 'numeric',
                     });
+                    const angel = event.title === "Angel at Christmas 2026";
 
                     return(
                     <div key={event.id} className={`new-event-card${isCompeting ? ' event-card--competition' : ''}`}>
@@ -73,10 +74,14 @@ export default async function PageantEventPage(){
                             {isCompeting && (
                                 <div className="event-card__prize">
                                     <span>Grand prize</span>
-                                    {grandPrize != null && (
-                                        <strong>₦{grandPrize.toLocaleString('en-US')}</strong>
-                                    )}
 
+                                    {angel ? (
+                                        <strong>WIN A PRIZE</strong>
+                                    ) : (
+                                        grandPrize != null && (
+                                            <strong>₦{grandPrize.toLocaleString("en-US")}</strong>
+                                        )
+                                    )}
                                 </div>
                             )}
                             <div className="event-card__actions">

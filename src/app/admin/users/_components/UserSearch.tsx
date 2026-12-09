@@ -5,11 +5,11 @@ export function UserSearch({
   onChange,
 }: {
   value: string;
-  onChange: (v: string) => void;
+  onChange: (value: string) => void;
 }) {
   return (
     <input
-      type="text"
+      type="search"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder="Search users by name or email..."

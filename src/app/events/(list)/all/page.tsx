@@ -36,7 +36,7 @@ export default async function AllEventsPage() {
         },
         orderBy:{createdAt:"desc"}
     });
-
+    
 
     return (
         <div className="new-events-grid">
@@ -50,6 +50,7 @@ export default async function AllEventsPage() {
                         month: 'short',
                         year: 'numeric',
                     });
+                    const angel = event.title === "Angel at Christmas 2026";
 
                     return(
                     <div key={event.id} className={`new-event-card${isCompeting ? ' event-card--competition' : ''}`}>
@@ -77,8 +78,13 @@ export default async function AllEventsPage() {
                             {isCompeting && (
                                 <div className="event-card__prize">
                                     <span>Grand prize</span>
-                                    {grandPrize != null && (
-                                        <strong>₦{grandPrize.toLocaleString('en-US')}</strong>
+
+                                    {angel ? (
+                                        <strong>WIN A PRIZE</strong>
+                                    ) : (
+                                        grandPrize != null && (
+                                            <strong>₦{grandPrize.toLocaleString("en-US")}</strong>
+                                        )
                                     )}
                                 </div>
                             )}

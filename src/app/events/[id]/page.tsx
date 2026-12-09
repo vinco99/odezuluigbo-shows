@@ -524,7 +524,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                             </p>
                             <div className="pageant-quickfacts">
                                 <div><b>16–30</b><span>Eligible age range</span></div>
-                                <div><b>₦1M</b><span>Total cash prizes</span></div>
+                                <div><b>WIN A PRIZE</b><span>Prizes</span></div>
                             </div>
                             <div className="hero-actions">
                                 <Link className="button button-primary" href={`/events/${event.id}/apply`} rel="noopener" target="_blank">APPLY ON THE WEBSITE ↗</Link>
@@ -600,7 +600,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                                     <li>Social media handle(s), your talent or interests, and a brief reason you want to join.</li>
                                     <li><strong>Two clear photographs</strong> of yourself for your application.</li>
                                     <li>Parent/guardian endorsement and contact details for applicants aged <strong>16–17</strong>.</li>
-                                    <li>Agreement to the entry declaration and <strong>₦10,000 registration fee</strong> through the official payment process.</li>
+                                    <li>Agreement to the entry declaration and free registration.</li>
                                 </ul>
                             </div>
                             <div className="info-paper info-paper-gold">
@@ -738,7 +738,7 @@ export default async function EventDetailsPage({params}:{params: Promise<{id:str
                                 <span className="angel-awards-secondary">A YEAR OF OPPORTUNITY</span>
                             </div>
                             <div className="pageant-prize-hero">
-                                <strong>WIN PRICE</strong>
+                                <strong>WIN A PRIZE</strong>
                             </div>
                             <div className="ambassador-offer">
                                 <div className="ambassador-overline">THE CROWN OPENS DOORS</div>
