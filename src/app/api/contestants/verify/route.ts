@@ -2,9 +2,9 @@ import { prisma } from "@/lib/prisma";
 import { deleteCloudinaryAsset } from "@/lib/cloudinary";
 
 export async function GET(request: Request) {
-  try {
-    const reference = new URL(request.url).searchParams.get("reference");
+  const reference = new URL(request.url).searchParams.get("reference");
 
+  try {
     if (!reference || !process.env.PAYSTACK_SECRET_KEY) {
       return Response.json(
         { error: "Reference is required" }, 
@@ -25,9 +25,13 @@ export async function GET(request: Request) {
       );
     }
 
-    // ---- 2. Already processed? ----
-
-    if (payment.status === "PAID") {
+    // A paid payment may have been reconciled by the admin page before the
+    // existing verification callback creates the contestant.
+    const existingContestant = await prisma.contestant.findUnique({
+      where: { paymentId: payment.id },
+      select: { id: true },
+    });
+    if (existingContestant) {
       return Response.redirect(
         new URL(`/events/${payment.eventId}?applied=1`, request.url)
       );
@@ -168,6 +172,12 @@ export async function GET(request: Request) {
 
     // ---- 8. Atomic write: payment + contestant + cleanup ----
     await prisma.$transaction(async (tx) => {
+      const contestantAlreadyCreated = await tx.contestant.findUnique({
+        where: { paymentId: payment.id },
+        select: { id: true },
+      });
+      if (contestantAlreadyCreated) return;
+
       if (event.maxContestants !== null) {
         const count = await tx.contestant.count({
           where: {
@@ -195,8 +205,25 @@ export async function GET(request: Request) {
       });
 
       if (updatedPayment.count !== 1) {
-        await cleanupAssets(pending);
-        throw new Error("PAYMENT_ALREADY_PROCESSED");
+        const currentPayment = await tx.payment.findUnique({
+          where: { id: payment.id },
+          select: { status: true },
+        });
+        if (currentPayment?.status !== "PAID") {
+          await cleanupAssets(pending);
+          throw new Error("PAYMENT_ALREADY_PROCESSED");
+        }
+
+        const contestantAfterPaymentClaim = await tx.contestant.findUnique({
+          where: { paymentId: payment.id },
+          select: { id: true },
+        });
+        if (contestantAfterPaymentClaim) return;
+
+        await tx.payment.update({
+          where: { id: payment.id },
+          data: { amount: paidAmount },
+        });
       }
 
       await tx.contestant.create({
@@ -243,6 +270,29 @@ export async function GET(request: Request) {
     );
 
   } catch (error) {
+    const errorCode =
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : undefined;
+
+    if (errorCode === "P2002" && reference) {
+      const payment = await prisma.payment.findUnique({
+        where: { reference },
+        select: { id: true, eventId: true },
+      });
+      if (payment) {
+        const contestant = await prisma.contestant.findUnique({
+          where: { paymentId: payment.id },
+          select: { id: true },
+        });
+        if (contestant && payment.eventId) {
+          return Response.redirect(
+            new URL(`/events/${payment.eventId}?applied=1`, request.url)
+          );
+        }
+      }
+    }
+
     console.error("contestant payment verification error:", error);
 
     if (

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { PaymentTable } from "./_components/PaymentsTable";
 import { CreditLedgerTable } from "./_components/CreditPurchasesTable";
+import { reconcileAdminPendingPayments } from "@/lib/payments/reconcile-admin-pending";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ function getPage(value?: string) {
 
 export default async function AdminPaymentPage({ searchParams }: Props) {
   await requireRole(["ADMIN"], "/");
+  await reconcileAdminPendingPayments();
 
   const params = await searchParams;
 

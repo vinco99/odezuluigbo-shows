@@ -124,6 +124,14 @@ export default function AboutPage() {
                                 <p style={{color: "rgba(255,255,255,0.7)", fontSize: ".85rem", lineHeight: "1.6", marginTop: "12px;"}}>Creative strategist, media executive, project coordinator, and operational leader. She oversees the day-to-day administration, brand development, project implementation, communications, digital platforms, event management, and execution of the company's cultural, entertainment, and commercial initiatives. She plays a central role in transforming vision into reality through innovation, coordination, and effective operational leadership.</p>
                             </div>
                         </div>
+                        <div className="team-card">
+                            <img className="team-img" src="https://res.cloudinary.com/wp85uhqd/image/upload/v1796812220/photo_2026-12-08_15-01-37.jpg" alt="Ayonwna Christiana Ifunanyachukwu" style={{width: "100%", height: "340px", objectFit: "cover", objectPosition: "top center"}} />
+                            <div className="team-info">
+                                <h4>Ayonwna Christiana Ifunanyachukwu</h4>
+                                <span>Project Coordinating Officer of Odezuluigbo global</span>
+                                <p style={{color: "rgba(255,255,255,0.7)", fontSize: ".85rem", lineHeight: "1.6", marginTop: "12px;"}}></p>
+                            </div>
+                        </div>
                     </div>
     
 

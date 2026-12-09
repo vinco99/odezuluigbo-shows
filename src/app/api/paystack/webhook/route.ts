@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { fulfillTicket } from "@/lib/tickets/fulfill";
 import { sendTicketEmail } from "@/lib/tickets/email";
 import { applyRefundWebhook } from "@/lib/refunds";
+import { fulfillVotePayment } from "@/lib/voting/fulfill";
 
 export async function POST(request: Request) {
     const rawBody = await request.text();
@@ -29,7 +30,10 @@ export async function POST(request: Request) {
 
     let payload: {
         event?: string;
-        data?: { reference?: string; metadata?: { type?: string } };
+        data?: {
+          reference?: string;
+          metadata?: { type?: string; kind?: string };
+        };
     };
     try {
         payload = JSON.parse(rawBody);
@@ -60,6 +64,33 @@ export async function POST(request: Request) {
 
     const reference = payload.data.reference;
     const type = payload.data.metadata?.type;
+    const kind = payload.data.metadata?.kind;
+
+    // Vote and credit checkouts use metadata.kind and share the callback's
+    // Paystack verification and fulfillment path.
+    if (
+        kind === "money_vote" ||
+        kind === "credit_purchase" ||
+        kind === "credit_package_purchase"
+    ) {
+        try {
+            const result = await fulfillVotePayment(reference);
+            if (!result) {
+                return Response.json(
+                    { error: "Vote payment fulfillment failed" },
+                    { status: 500 }
+                );
+            }
+        } catch (error) {
+            console.error("Webhook: vote payment fulfillment failed", { reference, error });
+            return Response.json(
+                { error: "Vote payment fulfillment failed" },
+                { status: 500 }
+            );
+        }
+
+        return Response.json({ received: true }, { status: 200 });
+    }
 
     // ── Tickets: call the helper directly, no HTTP round-trip ──
     if (type === "EVENT_TICKET") {

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
 
 type PaystackVerify = {
   status: boolean;
@@ -9,6 +10,26 @@ type PaystackVerify = {
     metadata?: Record<string, unknown>;
   };
 };
+
+async function markPaymentPaid(
+  db: Prisma.TransactionClient,
+  paymentId: string,
+): Promise<boolean> {
+  const updated = await db.payment.updateMany({
+    where: { id: paymentId, status: "PENDING" },
+    data: { status: "PAID" },
+  });
+
+  if (updated.count === 1) return true;
+
+  const current = await db.payment.findUnique({
+    where: { id: paymentId },
+    select: { status: true },
+  });
+
+  if (current?.status === "PAID") return false;
+  throw new Error("PAYMENT_STATUS_CHANGED");
+}
 
 /**
  * Verify a Paystack reference and complete a vote-related purchase.
@@ -30,6 +51,7 @@ export async function fulfillVotePayment(reference: string) {
       {
         headers: { Authorization: `Bearer ${secret}` },
         cache: "no-store",
+        signal: AbortSignal.timeout(8_000),
       }
     );
     if (!res.ok) {
@@ -54,6 +76,14 @@ export async function fulfillVotePayment(reference: string) {
   }
 
   const tx = payload.data;
+  if (tx.reference !== reference) {
+    console.warn("fulfillVotePayment: Paystack reference mismatch", {
+      reference,
+      verifiedReference: tx.reference,
+    });
+    return null;
+  }
+
   const meta = (tx.metadata ?? {}) as Record<string, unknown>;
   const kind = typeof meta.kind === "string" ? meta.kind : null;
 
@@ -68,7 +98,7 @@ export async function fulfillVotePayment(reference: string) {
   // ---- 2. Idempotency: already fulfilled? -------------------------------
   const existing = await prisma.payment.findUnique({
     where: { reference },
-    select: { id: true, status: true, userId: true },
+    select: { id: true, status: true, userId: true, amount: true, type: true },
   });
   if (existing?.status === "PAID") {
     return { ok: true as const, paymentId: existing.id, kind };
@@ -81,8 +111,26 @@ export async function fulfillVotePayment(reference: string) {
     return null;
   }
 
+  const expectedPaymentType = kind === "money_vote" ? "VOTE" : "CREDIT_PURCHASE";
+  if (existing.type !== expectedPaymentType) {
+    console.warn("fulfillVotePayment: payment type mismatch", {
+      reference,
+      kind,
+      paymentType: existing.type,
+    });
+    return null;
+  }
+
   // ---- 3. Reload canonical amounts from DB ------------------------------
   const paidAmount = tx.amount / 100;
+  if (paidAmount < Number(existing.amount)) {
+    console.warn("fulfillVotePayment: amount mismatch", {
+      reference,
+      paid: paidAmount,
+      expected: Number(existing.amount),
+    });
+    return null;
+  }
 
   try {
     if (kind === "money_vote") {
@@ -106,6 +154,7 @@ export async function fulfillVotePayment(reference: string) {
         });
 
         if (vote.status === "PAID") {
+          await markPaymentPaid(db, existing.id);
           return { ok: true as const, paymentId: existing.id, kind };
         }
 
@@ -117,20 +166,20 @@ export async function fulfillVotePayment(reference: string) {
           throw new Error("VOTING_CLOSED");
         }
 
-        // Amount must match what we promised at init.
         if (paidAmount < vote.amount) {
           throw new Error("AMOUNT_MISMATCH");
         }
 
-        await db.payment.update({
-          where: { reference },
-          data: { status: "PAID" },
-        });
+        const claimed = await markPaymentPaid(db, existing.id);
+        if (!claimed) {
+          return { ok: true as const, paymentId: existing.id, kind };
+        }
 
-        await db.vote.update({
-          where: { reference },
+        const updatedVote = await db.vote.updateMany({
+          where: { reference, status: "PENDING" },
           data: { status: "PAID" },
         });
+        if (updatedVote.count !== 1) throw new Error("VOTE_STATUS_CHANGED");
 
         return { ok: true as const, paymentId: existing.id, kind };
       });
@@ -166,7 +215,6 @@ export async function fulfillVotePayment(reference: string) {
         select: {
           id: true,
           credits: true,
-          amount: true,
         },
       });
 
@@ -178,38 +226,10 @@ export async function fulfillVotePayment(reference: string) {
         throw new Error("PACKAGE_CREDITS_MISMATCH");
       }
 
-      // Payment.amount is stored in naira; Paystack reports kobo.
-      if (paidAmount < pkg.amount) {
-        throw new Error("AMOUNT_MISMATCH");
-      }
-
       return await prisma.$transaction(async (db) => {
-        // Only the request that changes PENDING to PAID can award credits.
-        const updated = await db.payment.updateMany({
-          where: {
-            id: existing.id,
-            status: "PENDING",
-          },
-          data: {
-            status: "PAID",
-          },
-        });
-
-        if (updated.count !== 1) {
-          const current = await db.payment.findUnique({
-            where: { id: existing.id },
-            select: { status: true },
-          });
-
-          if (current?.status === "PAID") {
-            return {
-              ok: true as const,
-              paymentId: existing.id,
-              kind,
-            };
-          }
-
-          throw new Error("PAYMENT_STATUS_CHANGED");
+        const claimed = await markPaymentPaid(db, existing.id);
+        if (!claimed) {
+          return { ok: true as const, paymentId: existing.id, kind };
         }
 
         await db.user.update({
@@ -227,7 +247,7 @@ export async function fulfillVotePayment(reference: string) {
             amount: pkg.credits,
             type: "PURCHASE",
             title: `Purchased ${pkg.credits.toLocaleString()} vote credits — ${packageId}`,
-            detail: `Credit package · ₦${pkg.amount.toLocaleString()} · ref ${reference}`,
+            detail: `Credit package · ₦${Number(existing.amount).toLocaleString()} · ref ${reference}`,
             reference,
             status: "COMPLETED",
           },
@@ -256,22 +276,18 @@ export async function fulfillVotePayment(reference: string) {
       throw new Error("INVALID_CREDITS");
     }
 
+    if (!existing.userId) {
+      throw new Error("MISSING_PAYMENT_USER");
+    }
+
     return await prisma.$transaction(async (db) => {
-      // Amount check: credits × current unit price must equal paid amount.
-      const { VOTE_PRICE_NAIRA } = await import("@/lib/voting-config");
-      const expected = credits * VOTE_PRICE_NAIRA;
-      
-      if (paidAmount < expected) {
-        throw new Error("AMOUNT_MISMATCH");
+      const claimed = await markPaymentPaid(db, existing.id);
+      if (!claimed) {
+        return { ok: true as const, paymentId: existing.id, kind };
       }
 
-      await db.payment.update({
-        where: { reference },
-        data: { status: "PAID" },
-      });
-
       await db.user.update({
-        where: { id: existing.userId ?? undefined },
+        where: { id: existing.userId! },
         data: { creditBalance: { increment: credits } },
       });
 
@@ -301,6 +317,7 @@ export async function fulfillVotePayment(reference: string) {
         "PACKAGE_CREDITS_MISMATCH",
         "MISSING_PAYMENT_USER",
         "PAYMENT_STATUS_CHANGED",
+        "VOTE_STATUS_CHANGED",
       ].includes(msg)
     ) {
       console.warn("fulfillVotePayment: rejected", {
